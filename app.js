@@ -52,11 +52,36 @@ const sil = (o) => ({
         `<img class="car" src="${A + (o.car || (o.dashed ? 'union_dashed.svg' : 'union.svg'))}" alt=""></div>`
 });
 const later = (s, delay, cls) => ({ ...s, delay, cls });   // start this element late / add a class
+/* glasses frame seen from behind the lenses; everything behind it is out of focus until they're on */
+const glasses = () => ({
+  key: 'glasses', kind: 'w', x: 0, y: 0, w: 1920, h: 1080,
+  // the frame is lifted straight out of the original glasses photo (bg_s1): dark pixels inside the frame band stay, the rest goes
+  html: `<div class="glasses"><svg viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <filter id="gkey" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.9 -1.9 -1.9 0 2.75"/>
+      </filter>
+      <filter id="gfeather"><feGaussianBlur stdDeviation="3"/></filter>
+      <mask id="gband" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+        <g filter="url(#gfeather)" stroke="#fff" fill="none" stroke-width="50" stroke-linejoin="round">
+          <rect x="18" y="240" width="776" height="600" rx="200"/>
+          <rect x="1126" y="238" width="776" height="600" rx="200"/>
+          <path d="M760 302Q960 392 1160 302" stroke-width="96"/>
+          <path d="M770 318L884 378L878 452L838 560L830 660L792 652L776 520Z M1150 318L1036 378L1042 452L1082 560L1090 660L1128 652L1144 520Z" fill="#fff" stroke-width="20"/>
+        </g>
+      </mask>
+    </defs>
+    <image href="${A}bg_s1.jpg" width="1920" height="1080" filter="url(#gkey)" mask="url(#gband)"/>
+  </svg></div>`
+});
 const track = (s) => ({ ...s, track: true });   // stays pinned to the car while the background clip pans
 const text = (key, cls, x, y, w, h, str, style = {}) => ({ key, kind: 'h', x, y, w, h, style, html: `<div class="${cls}">${str}</div>` });
 
 /* ---------- screens (01–15) ---------- */
 const SCREENS = [
+  { name: '01 · 안경을 쓴다', bg: 'bg_s14.jpg', t: 2.0, soft: true, els: [                    // putting the glasses on, in the car park
+    glasses(),
+    sbar({ x: 211, y: 732, clock: '14:56', cIcon: 'steps', cText: '5.3k', batIcon: 'battery_full', bat: '98%' }) ] },
   /* ---- parking moment (P1–P4): car signals "parked", glasses save the spot without asking ---- */
   { name: 'P1 · 주차 완료', bg: 'head_turn_right.mp4', t: 2.4, els: [                     // gear P + engine off → signal from the car
     sbar({ x: 750, y: 955, clock: '14:57', cIcon: 'local_parking', cText: 'P · 시동 꺼짐', batIcon: 'battery_full', bat: '98%' }),
@@ -72,25 +97,23 @@ const SCREENS = [
     hun({ y: 705, h: 284, shape: 'r40', photo: 'memo_photo.png', icon: 'photo_camera', l1: '주변 사진을 저장했어요', l2: 'C11 기둥 · 남색 차' }) ] },
   { name: 'P4 · 나중에 말씀해주세요', bg: 'head_turn_right.mp4', t: 2.8, els: [
     hun({ l1: '나중에 주차 위치를 찾으실 때', l2: '말씀해주세요' }) ] },
-  { name: '01 · 안경을 쓴다', bg: 'bg_s1.jpg', t: 2.0, els: [
-    sbar({ x: 211, y: 732, clock: '8:32', cIcon: 'steps', cText: '5.3k', batIcon: 'battery_3_bar', batColor: '#FCBD00', bat: '19%' }) ] },
-  { name: '02 · 대기', bg: 'bg_s2.jpg', t: 2.2, els: [
+  { name: '02 · 대기', bg: 'walk_mall.mp4', t: 2.2, els: [
     sbar({ x: 750, y: 955, clock: '16:32', cIcon: 'steps', cText: '5.3k', batIcon: 'battery_full', bat: '96%' }) ] },
-  { name: '03 · 음성 질문', bg: 'bg_s2.jpg', t: 2.6, els: [
+  { name: '03 · 음성 질문', bg: 'walk_mall.mp4', t: 2.6, els: [
     { key: 'mic', kind: 'h', x: 900, y: 665, w: 120, h: 120, html: `<div class="mic" aria-label="듣는 중"><i></i><i></i><i></i></div>` },
     text('utter', 'utter', 732, 837, 457, 47, '내가 주차를 어디에 했더라?', { fontSize: '40px', color: '#ffffff' }) ] },
-  { name: '04 · 위치 답변', bg: 'bg_s2.jpg', t: 3.2, els: [
+  { name: '04 · 위치 답변', bg: 'walk_mall.mp4', t: 3.2, els: [
     text('utter', 'utter', 800, 638, 320, 33, '내가 주차를 어디에 했더라?', { fontSize: '28px', color: '#e2e2e2' }),
     card({ x: 722, y: 717, w: 476, h: 159, title: '오민님 차는 지하 3층 C11에 주차되어 있어요' }) ] },
-  { name: '05 · 길 안내 확인', bg: 'bg_s2.jpg', t: 2.6, press: true, els: [
+  { name: '05 · 길 안내 확인', bg: 'walk_mall.mp4', t: 2.6, press: true, els: [
     card({ x: 780, y: 654, w: 360, h: 227, title: '차까지 길을 안내할까요?', button: { label: '차까지 안내', go: 'next' } }),
     text('hint', 'hint', 845, 896, 233, 21, '버튼을 잡거나 고개를 흔들어주세요') ] },
-  { name: '06 · 안내 시작', bg: 'bg_s2.jpg', t: 2.6, els: [
+  { name: '06 · 안내 시작', bg: 'walk_mall.mp4', t: 2.6, els: [
     hun({ x: 776, icon: 'elevator', soft: true, l1: '주차장으로 이동을 시작합니다', l2: '엘리베이터 → B3' }) ] },
-  { name: '07 · 엘리베이터', bg: 'bg_s7.jpg', t: 2.8, els: [
+  { name: '07 · 엘리베이터', bg: 'walk_mall.mp4', t: 2.8, els: [
     sbar({ x: 750, y: 955, clock: '16:32', cIcon: 'directions_car', cText: 'B3 C구역', batIcon: 'battery_full', bat: '96%' }),
-    chip('chip7', 1114, 456, 218, 48, 'elevator', 'B3층으로 이동하세요'),
-    marker('mk7', 1078, 504) ] },
+    chip('chip7', 931, 517, 218, 48, 'elevator', 'B3층으로 이동하세요'),      // clip ends at the elevators: pin to the call button
+    marker('mk7', 895, 565) ] },
   { name: '08 · B3 도착', bg: 'bg_s8.jpg', t: 2.8, els: [
     hun({ icon: 'layers', soft: true, l1: 'B3에 도착했어요', l2: '다음 통로에서 오른쪽' }) ] },
   { name: '08b · 뒤돌아보세요', bg: 'bg_s9.jpg', t: 3.0, els: [                   // standing still: car is behind the user
@@ -205,11 +228,11 @@ function syncClip(m) {
   if (!autoplay) m.pause(); else m.play().catch(() => {});
 }
 // car position in head_turn_right.mp4 (clip seconds → px shift), measured from the footage
-const PAN = [[0, 0], [1, 0], [1.5, -25], [2, -90], [2.5, -185], [3, -293], [3.5, -366], [4, -432], [4.5, -446], [6, -446]];
-const panAt = (t) => { for (let i = 1; i < PAN.length; i++) if (t <= PAN[i][0]) { const [t0, a] = PAN[i - 1], [t1, b] = PAN[i]; return a + (b - a) * (t - t0) / (t1 - t0); } return PAN.at(-1)[1]; };
+const PANS = { 'head_turn_right.mp4': [[0, 0], [1, 0], [1.5, -25], [2, -90], [2.5, -185], [3, -293], [3.5, -366], [4, -432], [4.5, -446], [6, -446]] };
+const panAt = (PAN, t) => { if (!PAN) return 0; for (let i = 1; i < PAN.length; i++) if (t <= PAN[i][0]) { const [t0, a] = PAN[i - 1], [t1, b] = PAN[i]; return a + (b - a) * (t - t0) / (t1 - t0); } return PAN.at(-1)[1]; };
 (function follow() {
   const m = bgEl.querySelector('video.on, video:last-child');
-  const dx = m && !m.loop ? panAt(m.currentTime) : 0;
+  const dx = m && !m.loop ? panAt(PANS[m.dataset.src.replace(A, '')], m.currentTime) : 0;
   ui.querySelectorAll('.el.trk').forEach((el) => (el.style.translate = dx.toFixed(1) + 'px 0'));
   requestAnimationFrame(follow);
 })();
@@ -238,6 +261,7 @@ function go(i) {
   const scr = SCREENS[i];
   cur = i;
   setBg(scr.bg);
+  bgEl.classList.toggle('soft', !!scr.soft);   // world out of focus until the glasses are on
   syncClip(bgEl.querySelector('video:last-child'));
 
   const stale = new Map(live); live.clear();
