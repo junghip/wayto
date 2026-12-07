@@ -134,11 +134,11 @@ const SCREENS = [
     hun({ y: 705, h: 284, shape: 'r40', photo: 'memo_photo.png', icon: 'center_focus_strong', l1: '주차할 때 찍은 사진이에요', l2: '주황색 C11 기둥을 찾아보세요' }),
     chip('zone12', 380, 377, 198, 40, 'grid_view', 'C구역에 진입했어요', true),
     marker('mk12', 344, 425) ] },
-  { name: '13 · 거의 다 왔어요', bg: 'bg_s13.jpg', t: 2.8, els: [
+  { name: '13 · 거의 다 왔어요', bg: 'walk_c11.mp4', t: 2.8, els: [
     hun({ icon: 'directions_walk', l2: '쭉 앞으로' }),
     sil({ key: 'sil13', car: 'v13.svg', ring: 'ring13.svg', x: 409.1, y: 542, w: 280, h: 93.4, rw: 360, dy: -12, blur: 0, op: 1 }),
     img('car13', 'car13.svg', 667.8, 682, 138.8, 149.3, true) ] },
-  { name: '13+ · 차가 보여요', bg: 'bg_s13.jpg', t: 3.0, press: true, els: [                     // real car in view → silhouette dissolves
+  { name: '13+ · 차가 보여요', bg: 'walk_c11.mp4', t: 3.0, press: true, els: [                     // real car in view → silhouette dissolves
     sil({ key: 'sil13', car: 'v13.svg', ring: 'ring13.svg', x: 409.1, y: 542, w: 280, h: 93.4, rw: 360, dy: -12, blur: 0, op: 1, cls: 'sil-out' }),
     later(hun({ x: 772, w: 376, h: 152, shape: 'r20', icon: 'visibility', l1: '차가 보이나요?', l2: 'C11 기둥 옆 남색 차예요', button: { label: '보여요', go: 'next' } }), 0.9),
     later(chip('chip13', 640, 500, 120, 44, 'directions_car', '내 차예요'), 0.9),
