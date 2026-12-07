@@ -106,25 +106,25 @@ const SCREENS = [
     hun({ icon: 'layers', soft: true, l1: 'B3에 도착했어요', l2: '다음 통로에서 오른쪽' }) ] },
   { name: '08b · 뒤돌아보세요', bg: 'turn_around.mp4', t: 4.6, els: [               // standing still: car is behind the user (no car graphic)
     hun({ w: 400, icon: 'u_turn_left', l1: '차는 엘리베이터 뒤편이에요', l2: '뒤돌아보세요' }) ] },
-  { name: '09 · 통로 진입', bg: 'bg_s9.jpg', t: 2.4, els: [                 // car hidden behind pillar & parked row
+  { name: '09 · 통로 진입', bg: 'walk_aisle.mp4', t: 2.4, els: [              // walk_aisle.mp4 plays once, slowed, from 09 to the D05 fix
+    hun({ icon: 'directions_walk', l1: '1분정도 걸으면 돼요', l2: '쭉 직진' }),
+    img('fwd9', 'car11.svg', 902, 690, 116, 141, true),                          // straight-ahead chevrons
+    sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 300, blur: 5, op: .6, dashed: true }),  // far · hidden among parked cars
+    chip('chip9', 1422, 480, 140, 44, 'directions_car', '내 차 방향') ] },
+  { name: '10 · 회전 지점', bg: 'walk_aisle.mp4', t: 2.4, els: [
     hun({ icon: 'directions_walk', l1: '1분정도 걸으면 돼요', l2: '이번 통로에서 오른쪽' }),
-    arrows(1014, 515, [0, 139, 278]),
-    sil({ x: 1435, y: 547, w: 110, h: 93, rw: 300, blur: 5, op: .6, dashed: true }),  // far · hidden behind pillar & parked cars
-    chip('chip9', 1420, 478, 140, 44, 'directions_car', '내 차 방향') ] },
-  { name: '10 · 회전 지점', bg: 'bg_s10.jpg', t: 2.4, els: [
-    hun({ icon: 'directions_walk', l1: '1분정도 걸으면 돼요', l2: '이번 통로에서 오른쪽' }),
-    arrows(958, 524, [0, 139, 278]),
-    sil({ x: 1504.2, y: 524, w: 63.6, h: 54, rw: 262, blur: 3.5, op: .72 }),
-    chip('chip9', 1465, 456, 140, 44, 'directions_car', '내 차 방향') ] },
-  { name: '10+ · 위치 확인 중', bg: 'bg_s10.jpg', t: 3.0, els: [                     // exception: position may be wrong
+    arrows(1000, 600, [0, 139, 278]),
+    sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 262, blur: 3.5, op: .72 }),
+    chip('chip9', 1422, 480, 140, 44, 'directions_car', '내 차 방향') ] },
+  { name: '10+ · 위치 확인 중', bg: 'walk_aisle.mp4', t: 3.0, els: [                 // exception: position may be wrong
     hun({ icon: 'location_searching', soft: true, l1: '위치가 확실하지 않아요', l2: '가까운 기둥 번호를 봐주세요' }),
-    sil({ x: 1504.2, y: 524, w: 63.6, h: 54, rw: 330, blur: 0, op: .95, dashed: true }),
-    chip('chip9', 1438, 456, 196, 44, 'help', '이 근처일 수 있어요') ] },
-  { name: '10+ · 위치 보정', bg: 'bg_s10.jpg', t: 3.0, els: [                       // user reads the nearest D pillar → position fixed
+    sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 330, blur: 0, op: .95, dashed: true }),
+    chip('chip9', 1394, 480, 196, 44, 'help', '이 근처일 수 있어요') ] },
+  { name: '10+ · 위치 보정', bg: 'walk_aisle.mp4', t: 3.0, els: [                   // user reads the nearest D pillar → position fixed
     text('utter', 'utter', 760, 790, 400, 40, '“D05야.”', { fontSize: '32px', color: '#ffffff' }),
     hun({ icon: 'my_location', l1: 'D05 확인했어요', l2: '경로를 다시 계산했어요' }),
-    sil({ x: 1504.2, y: 524, w: 63.6, h: 54, rw: 240, blur: 0, op: 1 }),
-    chip('chip9', 1465, 456, 140, 44, 'directions_car', '내 차 방향') ] },
+    sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 240, blur: 0, op: 1 }),
+    chip('chip9', 1422, 480, 140, 44, 'directions_car', '내 차 방향') ] },
   { name: '11 · C구역', bg: 'bg_s11.jpg', t: 2.8, els: [
     hun({ icon: 'directions_walk', l2: '이번 통로에서 앞으로' }),
     img('car11', 'car11.svg', 816, 656, 116, 141, true),
