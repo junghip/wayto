@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WayTo:car · 내 차 찾기 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;600&family=Chiron+GoRound+TC:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,600,0,0&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage" aria-live="polite">
+      <div id="bg"></div>
+      <div id="ui"></div>
+    </div>
+  </div>
+
+  <div id="controls" role="toolbar" aria-label="프로토타입 컨트롤">
+    <button id="prev" class="ctl" aria-label="이전 화면"><i class="ms r">chevron_left</i></button>
+    <button id="play" class="ctl" aria-label="자동 재생 멈춤"><i class="ms r">pause</i></button>
+    <button id="next" class="ctl" aria-label="다음 화면"><i class="ms r">chevron_right</i></button>
+    <div id="progress"></div>
+    <span id="label"></span>
+    <button id="restart" class="ctl" aria-label="처음부터"><i class="ms r">replay</i></button>
+  </div>
+
+  <div id="drophint" aria-hidden="true"><i class="ms r">movie</i><span>놓으면 이 장면 뒤에서 재생돼요</span></div>
+  <div id="toast" role="status"></div>
+
+  <script src="app.js?v=10"></script>
+</body>
+</html>
