@@ -103,7 +103,7 @@ const SCREENS = [
     chip('chip7', 931, 517, 218, 48, 'elevator', 'B3층으로 이동하세요'),      // clip ends at the elevators: pin to the call button
     marker('mk7', 895, 565) ] },
   { name: '08 · B3 도착', bg: 'walk_exit.mp4', t: 2.8, els: [
-    hun({ icon: 'layers', soft: true, l1: 'B3에 도착했어요', l2: '다음 통로에서 오른쪽' }) ] },
+    hun({ icon: 'layers', soft: true, l1: 'B3에 도착했어요', l2: '다음 통로에서 직진' }) ] },
   { name: '08b · 뒤돌아보세요', bg: 'turn_around.mp4', t: 4.6, els: [               // standing still: car is behind the user (no car graphic)
     hun({ w: 400, icon: 'u_turn_left', l1: '차는 엘리베이터 뒤편이에요', l2: '뒤돌아보세요' }) ] },
   { name: '09 · 통로 진입', bg: 'walk_aisle.mp4', t: 2.4, els: [              // walk_aisle.mp4 plays once, slowed, from 09 to the D05 fix
@@ -112,8 +112,8 @@ const SCREENS = [
     sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 300, blur: 5, op: .6, dashed: true }),  // far · hidden among parked cars
     chip('chip9', 1422, 480, 140, 44, 'directions_car', '내 차 방향') ] },
   { name: '10 · 회전 지점', bg: 'walk_aisle.mp4', t: 2.4, els: [
-    hun({ icon: 'directions_walk', l1: '1분정도 걸으면 돼요', l2: '이번 통로에서 오른쪽' }),
-    arrows(1000, 600, [0, 139, 278]),
+    hun({ icon: 'directions_walk', l1: '1분정도 걸으면 돼요', l2: '쭉 직진' }),
+    img('fwd9', 'car11.svg', 902, 690, 116, 141, true),
     sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 262, blur: 3.5, op: .72 }),
     chip('chip9', 1422, 480, 140, 44, 'directions_car', '내 차 방향') ] },
   { name: '10+ · 위치 확인 중', bg: 'walk_aisle.mp4', t: 3.0, els: [                 // exception: position may be wrong
@@ -212,7 +212,7 @@ function syncClip(m) {
   m.playbackRate = Math.min(1, m.duration / span);
   const want = offset * m.playbackRate;
   if (Math.abs(m.currentTime - want) > 1.2) m.currentTime = Math.min(want, m.duration - 0.05);
-  if (!autoplay) m.pause(); else m.play().catch(() => {});
+  if (document.documentElement.classList.contains('still')) m.pause(); else m.play().catch(() => {});   // clips run even when scene autoplay is paused
 }
 // car position in head_turn_right.mp4 (clip seconds → px shift), measured from the footage
 const PANS = { 'head_turn_right.mp4': [[0, 0], [1, 0], [1.5, -25], [2, -90], [2.5, -185], [3, -293], [3.5, -366], [4, -432], [4.5, -446], [6, -446]] };
@@ -318,6 +318,11 @@ function advance() {
   setTimeout(() => { b.classList.remove('pressed'); go(targetOf(b.dataset.go)); }, 380);
 }
 const targetOf = (g) => g === 'restart' ? 0 : g === 'next' ? cur + 1 : SCREENS.findIndex((x) => x.id === g);
+
+// if a browser held back autoplay (low-power mode etc.), the first touch/key starts any waiting clip
+const kick = () => { if (!document.documentElement.classList.contains('still')) bgEl.querySelectorAll('video').forEach((v) => v.paused && !v.ended && v.play().catch(() => {})); };
+addEventListener('pointerdown', kick, true); addEventListener('keydown', kick, true);
+document.addEventListener('visibilitychange', () => document.hidden || kick());
 
 /* ---------- input ---------- */
 stage.addEventListener('pointerdown', (e) => {
