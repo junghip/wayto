@@ -55,23 +55,11 @@ const later = (s, delay, cls) => ({ ...s, delay, cls });   // start this element
 /* glasses frame seen from behind the lenses; everything behind it is out of focus until they're on */
 const glasses = () => ({
   key: 'glasses', kind: 'w', x: 0, y: 0, w: 1920, h: 1080,
-  // the frame is lifted straight out of the original glasses photo (bg_s1): dark pixels inside the frame band stay, the rest goes
+  // assets/glasses.png (transparent); the status-bar glyphs baked into the left lens are masked out
   html: `<div class="glasses"><svg viewBox="0 0 1920 1080" aria-hidden="true">
-    <defs>
-      <filter id="gkey" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.9 -1.9 -1.9 0 2.75"/>
-      </filter>
-      <filter id="gfeather"><feGaussianBlur stdDeviation="3"/></filter>
-      <mask id="gband" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
-        <g filter="url(#gfeather)" stroke="#fff" fill="none" stroke-width="50" stroke-linejoin="round">
-          <rect x="18" y="240" width="776" height="600" rx="200"/>
-          <rect x="1126" y="238" width="776" height="600" rx="200"/>
-          <path d="M760 302Q960 392 1160 302" stroke-width="96"/>
-          <path d="M770 318L884 378L878 452L838 560L830 660L792 652L776 520Z M1150 318L1036 378L1042 452L1082 560L1090 660L1128 652L1144 520Z" fill="#fff" stroke-width="20"/>
-        </g>
-      </mask>
-    </defs>
-    <image href="${A}bg_s1.jpg" width="1920" height="1080" filter="url(#gkey)" mask="url(#gband)"/>
+    <defs><mask id="gnobatt" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+      <rect width="1920" height="1080" fill="#fff"/><rect x="270" y="738" width="290" height="44" rx="10" fill="#000"/></mask></defs>
+    <image href="${A}glasses.png" width="1920" height="1080" mask="url(#gnobatt)"/>
   </svg></div>`
 });
 const track = (s) => ({ ...s, track: true });   // stays pinned to the car while the background clip pans
@@ -114,7 +102,7 @@ const SCREENS = [
     sbar({ x: 750, y: 955, clock: '16:32', cIcon: 'directions_car', cText: 'B3 C구역', batIcon: 'battery_full', bat: '96%' }),
     chip('chip7', 931, 517, 218, 48, 'elevator', 'B3층으로 이동하세요'),      // clip ends at the elevators: pin to the call button
     marker('mk7', 895, 565) ] },
-  { name: '08 · B3 도착', bg: 'bg_s8.jpg', t: 2.8, els: [
+  { name: '08 · B3 도착', bg: 'walk_exit.mp4', t: 2.8, els: [
     hun({ icon: 'layers', soft: true, l1: 'B3에 도착했어요', l2: '다음 통로에서 오른쪽' }) ] },
   { name: '08b · 뒤돌아보세요', bg: 'bg_s9.jpg', t: 3.0, els: [                   // standing still: car is behind the user
     hun({ w: 400, icon: 'u_turn_left', l1: '차는 엘리베이터 뒤편이에요', l2: '뒤돌아보세요' }),
