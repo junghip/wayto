@@ -306,11 +306,15 @@ function schedule() {
   }
 }
 
+// button sound (assets/tap.wav). Browsers only allow sound after the viewer has clicked/pressed a key once.
+const tapSnd = new Audio(A + 'tap.wav'); tapSnd.preload = 'auto';
+function tap() { const a = tapSnd.cloneNode(); a.volume = .7; a.play().catch(() => {}); }
+
 // autoplay: on button screens, show the first button being pressed, then follow it
 function advance() {
   const b = SCREENS[cur].press && ui.querySelector('.el:not(.fadeout) .gbtn');
   if (!b) return go(cur + 1);
-  b.classList.add('pressed');
+  b.classList.add('pressed'); tap();
   setTimeout(() => { b.classList.remove('pressed'); go(targetOf(b.dataset.go)); }, 380);
 }
 const targetOf = (g) => g === 'restart' ? 0 : g === 'next' ? cur + 1 : SCREENS.findIndex((x) => x.id === g);
@@ -318,7 +322,7 @@ const targetOf = (g) => g === 'restart' ? 0 : g === 'next' ? cur + 1 : SCREENS.f
 /* ---------- input ---------- */
 stage.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('.gbtn');
-  if (b) b.classList.add('pressed');
+  if (b) { b.classList.add('pressed'); tap(); }
 });
 addEventListener('pointerup', () => document.querySelectorAll('.gbtn.pressed').forEach((b) => b.classList.remove('pressed')));
 stage.addEventListener('click', (e) => {
