@@ -143,19 +143,19 @@ const SCREENS = [
     later(hun({ x: 772, w: 376, h: 152, shape: 'r20', icon: 'visibility', l1: '차가 보이나요?', l2: 'C11 기둥 옆 남색 차예요', button: { label: '보여요', go: 'next' } }), 0.9),
     later(chip('chip13', 640, 500, 120, 44, 'directions_car', '내 차예요'), 0.9),
     later(marker('mk13', 604, 548), 0.9) ] },
-  { id: 'ask', name: '14 · 도착 · 문을 열까요?', bg: 'bg_s14.jpg', t: 3.0, press: true, els: [   // car key: always confirm before unlocking
+  { id: 'ask', name: '14 · 도착 · 문을 열까요?', bg: 'head_turn_right.mp4', t: 3.0, press: true, els: [   // head_turn_right.mp4 again, once & slowed across 14–15; chips ride the car
     hun({ x: 772, w: 376, h: 152, shape: 'r20', icon: 'directions_car', l1: '차에 도착했어요', l2: '문을 열까요?',
           buttons: [{ label: '열기', go: 'next' }, { label: '아니요', go: 'keep' }] }),
-    chip('chip14', 1400, 383, 193, 44, 'directions_car', '내 차에 도착했어요'),
-    marker('mk14', 1364, 431) ] },
-  { name: '14 · 도착 · 문 여는 중', bg: 'bg_s14.jpg', t: 2.4, els: [
+    track(chip('chip14', 1110, 418, 193, 44, 'directions_car', '내 차에 도착했어요')),
+    track(marker('mk14', 1074, 466)) ] },
+  { name: '14 · 도착 · 문 여는 중', bg: 'head_turn_right.mp4', t: 2.4, els: [
     hun({ icon: 'directions_car', l1: '차에 도착했어요', l2: '문을 여는 중이에요', pulse: true }),
-    chip('chip14', 1400, 383, 193, 44, 'directions_car', '내 차에 도착했어요'),
-    marker('mk14', 1364, 431) ] },
-  { name: '15 · 문 열림', bg: 'bg_s14.jpg', t: null, els: [
+    track(chip('chip14', 1110, 418, 193, 44, 'directions_car', '내 차에 도착했어요')),
+    track(marker('mk14', 1074, 466)) ] },
+  { name: '15 · 문 열림', bg: 'head_turn_right.mp4', t: null, els: [
     hun({ x: 772, w: 376, h: 152, shape: 'r20', icon: 'directions_car', l1: '문이 열렸어요', l2: '30초 안에 타지 않으면 다시 잠겨요', button: { label: '다시 잠그기', go: 'restart' } }),
-    chip('chip14', 1400, 383, 106, 44, 'directions_car', '문 열림'),
-    marker('mk14', 1364, 431) ] },
+    track(chip('chip14', 1110, 418, 106, 44, 'directions_car', '문 열림')),
+    track(marker('mk14', 1074, 466)) ] },
   // branch: user said "아니요" — car stays locked, can still open later
   { id: 'keep', name: '14b · 잠긴 채로 두기', bg: 'bg_s14.jpg', t: null, els: [
     hun({ x: 772, w: 376, h: 152, shape: 'r20', icon: 'lock', soft: true, l1: '알겠어요', l2: '차는 잠긴 상태로 둘게요',
