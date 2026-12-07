@@ -104,9 +104,8 @@ const SCREENS = [
     marker('mk7', 895, 565) ] },
   { name: '08 · B3 도착', bg: 'walk_exit.mp4', t: 2.8, els: [
     hun({ icon: 'layers', soft: true, l1: 'B3에 도착했어요', l2: '다음 통로에서 오른쪽' }) ] },
-  { name: '08b · 뒤돌아보세요', bg: 'bg_s9.jpg', t: 3.0, els: [                   // standing still: car is behind the user
-    hun({ w: 400, icon: 'u_turn_left', l1: '차는 엘리베이터 뒤편이에요', l2: '뒤돌아보세요' }),
-    sil({ x: 1846, y: 560, w: 95.4, h: 81, rw: 300, blur: 4, op: .5, dashed: true }) ] },   // cut by the right edge
+  { name: '08b · 뒤돌아보세요', bg: 'turn_around.mp4', t: 4.6, els: [               // standing still: car is behind the user (no car graphic)
+    hun({ w: 400, icon: 'u_turn_left', l1: '차는 엘리베이터 뒤편이에요', l2: '뒤돌아보세요' }) ] },
   { name: '09 · 통로 진입', bg: 'bg_s9.jpg', t: 2.4, els: [                 // car hidden behind pillar & parked row
     hun({ icon: 'directions_walk', l1: '1분정도 걸으면 돼요', l2: '이번 통로에서 오른쪽' }),
     arrows(1014, 515, [0, 139, 278]),
