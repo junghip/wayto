@@ -52,24 +52,25 @@ const sil = (o) => ({
         `<img class="car" src="${A + (o.car || (o.dashed ? 'union_dashed.svg' : 'union.svg'))}" alt=""></div>`
 });
 const later = (s, delay, cls) => ({ ...s, delay, cls });   // start this element late / add a class
+const track = (s) => ({ ...s, track: true });   // stays pinned to the car while the background clip pans
 const text = (key, cls, x, y, w, h, str, style = {}) => ({ key, kind: 'h', x, y, w, h, style, html: `<div class="${cls}">${str}</div>` });
 
 /* ---------- screens (01–15) ---------- */
 const SCREENS = [
   /* ---- parking moment (P1–P4): car signals "parked", glasses save the spot without asking ---- */
-  { name: 'P1 · 주차 완료', bg: 'bg_s14.jpg', t: 2.4, els: [                     // gear P + engine off → signal from the car
+  { name: 'P1 · 주차 완료', bg: 'head_turn_right.mp4', t: 2.4, els: [                     // gear P + engine off → signal from the car
     sbar({ x: 750, y: 955, clock: '14:57', cIcon: 'local_parking', cText: 'P · 시동 꺼짐', batIcon: 'battery_full', bat: '98%' }),
-    chip('carP', 1190, 420, 150, 44, 'power_settings_new', '시동 꺼짐'),
-    marker('mkP', 1154, 468) ] },
-  { name: 'P2 · 저장 알림', bg: 'bg_s14.jpg', t: 3.0, els: [                     // hands full: notify, don't ask
+    track(chip('carP', 1110, 418, 150, 44, 'power_settings_new', '시동 꺼짐')),
+    track(marker('mkP', 1074, 466)) ] },
+  { name: 'P2 · 저장 알림', bg: 'head_turn_right.mp4', t: 3.0, els: [                     // hands full: notify, don't ask
     hun({ x: 772, w: 376, h: 152, shape: 'r20', icon: 'bookmark_added', l1: '주차 위치', l2: 'C11 기둥 옆에 저장했어요',
           button: { label: '취소', go: 'unsave' } }),
-    chip('carP', 1190, 420, 150, 44, 'local_parking', 'C11 · B3'),
-    marker('mkP', 1154, 468) ] },
-  { id: 'p3', name: 'P3 · 사진 한 장', bg: 'bg_s14.jpg', t: 3.4, els: [           // same photo comes back in scene 12
+    track(chip('carP', 1110, 418, 150, 44, 'local_parking', 'C11 · B3')),
+    track(marker('mkP', 1074, 466)) ] },
+  { id: 'p3', name: 'P3 · 사진 한 장', bg: 'head_turn_right.mp4', t: 3.4, els: [           // same photo comes back in scene 12
     { key: 'flash', kind: 'w', x: 0, y: 0, w: 1920, h: 1080, html: `<div class="flash"></div>` },
     hun({ y: 705, h: 284, shape: 'r40', photo: 'memo_photo.png', icon: 'photo_camera', l1: '주변 사진을 저장했어요', l2: 'C11 기둥 · 남색 차' }) ] },
-  { name: 'P4 · 나중에 말씀해주세요', bg: 'bg_s14.jpg', t: 2.8, els: [
+  { name: 'P4 · 나중에 말씀해주세요', bg: 'head_turn_right.mp4', t: 2.8, els: [
     hun({ l1: '나중에 주차 위치를 찾으실 때', l2: '말씀해주세요' }) ] },
   { name: '01 · 안경을 쓴다', bg: 'bg_s1.jpg', t: 2.0, els: [
     sbar({ x: 211, y: 732, clock: '8:32', cIcon: 'steps', cText: '5.3k', batIcon: 'battery_3_bar', batColor: '#FCBD00', bat: '19%' }) ] },
@@ -178,7 +179,7 @@ function box(el, s) {
 }
 function make(s) {
   const el = document.createElement('div');
-  el.className = 'el' + (s.blend ? ' screen' : '') + (s.cls ? ' ' + s.cls : '');
+  el.className = 'el' + (s.blend ? ' screen' : '') + (s.cls ? ' ' + s.cls : '') + (s.track ? ' trk' : '');
   el.innerHTML = s.html; el._s = s; el.dataset.key = s.key;
   return el;
 }
@@ -186,6 +187,33 @@ const sig = (s) => s.html;
 
 // background: a photo (.jpg/.png) or a looping clip (.mp4/.webm) — clips play muted, in place of the photo
 const isVid = (src) => /\.(mp4|webm|mov)$/i.test(src);
+/* A clip in assets/ plays exactly once across the consecutive scenes that use it, slowed so it never loops or cuts.
+   e.g. head_turn_right.mp4 (6s) under P1–P4 (≈14s) → ~0.43× speed. */
+function clipRun(i) {   // { start, offset (s into the run when scene i begins), span (total s) }
+  const bg = SCREENS[i].bg, dur = (k) => (SCREENS[k].t ?? 3) + 0.6;
+  let a = i; while (a > 0 && SCREENS[a - 1].bg === bg) a--;
+  let span = 0, offset = 0;
+  for (let k = a; k < SCREENS.length && SCREENS[k].bg === bg; k++) { if (k < i) offset += dur(k); span += dur(k); }
+  return { offset, span };
+}
+function syncClip(m) {
+  if (!m || !m.duration || !isVid(m.dataset.src.replace(A, ''))) return;
+  const { offset, span } = clipRun(cur);
+  m.playbackRate = Math.min(1, m.duration / span);
+  const want = offset * m.playbackRate;
+  if (Math.abs(m.currentTime - want) > 1.2) m.currentTime = Math.min(want, m.duration - 0.05);
+  if (!autoplay) m.pause(); else m.play().catch(() => {});
+}
+// car position in head_turn_right.mp4 (clip seconds → px shift), measured from the footage
+const PAN = [[0, 0], [1, 0], [1.5, -25], [2, -90], [2.5, -185], [3, -293], [3.5, -366], [4, -432], [4.5, -446], [6, -446]];
+const panAt = (t) => { for (let i = 1; i < PAN.length; i++) if (t <= PAN[i][0]) { const [t0, a] = PAN[i - 1], [t1, b] = PAN[i]; return a + (b - a) * (t - t0) / (t1 - t0); } return PAN.at(-1)[1]; };
+(function follow() {
+  const m = bgEl.querySelector('video.on, video:last-child');
+  const dx = m && !m.loop ? panAt(m.currentTime) : 0;
+  ui.querySelectorAll('.el.trk').forEach((el) => (el.style.translate = dx.toFixed(1) + 'px 0'));
+  requestAnimationFrame(follow);
+})();
+
 const dropped = {};   // bg file name → { url, vid }: clips/photos dragged onto the stage replace that background
 function setBg(src) {
   const o = dropped[src], url = o ? o.url : A + src, vid = o ? o.vid : isVid(src);
@@ -194,14 +222,14 @@ function setBg(src) {
   let m;
   if (vid) {
     m = document.createElement('video');
-    Object.assign(m, { src: url, muted: true, loop: true, autoplay: true, playsInline: true });
+    Object.assign(m, { src: url, muted: true, loop: !!o, autoplay: true, playsInline: true });   // asset clips play once, slowed to span their scenes
     m.setAttribute('muted', ''); m.setAttribute('playsinline', '');
   } else { m = new Image(); m.src = url; m.alt = ''; }
   m.dataset.src = url;
   bgEl.appendChild(m);
   let done = false;
   const show = () => { if (done) return; done = true; void m.offsetWidth; m.classList.add('on'); if (old) setTimeout(() => old.remove(), 950); };
-  if (vid) { m.addEventListener('loadeddata', show, { once: true }); m.play?.().catch(() => {}); setTimeout(show, 1500); }
+  if (vid) { if (!o) m.addEventListener('loadedmetadata', () => syncClip(m), { once: true }); m.addEventListener('loadeddata', show, { once: true }); m.play?.().catch(() => {}); setTimeout(show, 1500); }
   else m.decode ? m.decode().then(show, show) : (m.onload = show);
 }
 
@@ -210,6 +238,7 @@ function go(i) {
   const scr = SCREENS[i];
   cur = i;
   setBg(scr.bg);
+  syncClip(bgEl.querySelector('video:last-child'));
 
   const stale = new Map(live); live.clear();
   let stagger = 0;
@@ -217,7 +246,7 @@ function go(i) {
     const old = stale.get(s.key); stale.delete(s.key);
     if (old && sig(old._s) === sig(s)) {
       // same content → move/resize in place
-      old.className = 'el morph' + (s.blend ? ' screen' : '') + (s.cls ? ' ' + s.cls : '');
+      old.className = 'el morph' + (s.blend ? ' screen' : '') + (s.cls ? ' ' + s.cls : '') + (s.track ? ' trk' : '');
       old._s = s; box(old, s); live.set(s.key, old); return;
     }
     const el = make(s);
@@ -340,6 +369,7 @@ function togglePlay() {
   const b = document.getElementById('play');
   b.querySelector('.ms').textContent = autoplay ? 'pause' : 'play_arrow';
   b.setAttribute('aria-label', autoplay ? '자동 재생 멈춤' : '자동 재생');
+  syncClip(bgEl.querySelector('video:last-child'));
   schedule();
 }
 document.getElementById('prev').onclick = () => go(cur - 1);
