@@ -125,12 +125,12 @@ const SCREENS = [
     hun({ icon: 'my_location', l1: 'D05 확인했어요', l2: '경로를 다시 계산했어요' }),
     sil({ x: 1460, y: 548, w: 63.6, h: 54, rw: 240, blur: 0, op: 1 }),
     chip('chip9', 1422, 480, 140, 44, 'directions_car', '내 차 방향') ] },
-  { name: '11 · C구역', bg: 'bg_s11.jpg', t: 2.8, els: [
+  { name: '11 · C구역', bg: 'walk_c.mp4', t: 2.8, els: [
     hun({ icon: 'directions_walk', l2: '이번 통로에서 앞으로' }),
     img('car11', 'car11.svg', 816, 656, 116, 141, true),
     sil({ x: 1155.7, y: 509, w: 78.6, h: 66.7, rw: 215, blur: 0, op: 1 }),         // position confirmed → sharp
     chip('chip11', 1125, 433, 140, 44, 'directions_car', '내 차 방향') ] },
-  { name: '12 · 주차할 때 찍은 사진', bg: 'bg_s11.jpg', t: 3.4, els: [
+  { name: '12 · 주차할 때 찍은 사진', bg: 'walk_c.mp4', t: 3.4, els: [
     hun({ y: 705, h: 284, shape: 'r40', photo: 'memo_photo.png', icon: 'center_focus_strong', l1: '주차할 때 찍은 사진이에요', l2: '주황색 C11 기둥을 찾아보세요' }),
     chip('zone12', 380, 377, 198, 40, 'grid_view', 'C구역에 진입했어요', true),
     marker('mk12', 344, 425) ] },
