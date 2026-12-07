@@ -80,7 +80,7 @@ const SCREENS = [
           button: { label: '취소', go: 'unsave' } }),
     track(chip('carP', 1110, 418, 150, 44, 'local_parking', 'C11 · B3')),
     track(marker('mkP', 1074, 466)) ] },
-  { id: 'p3', name: 'P3 · 사진 한 장', bg: 'head_turn_right.mp4', t: 3.4, els: [           // same photo comes back in scene 12
+  { id: 'p3', name: 'P3 · 사진 한 장', bg: 'head_turn_right.mp4', t: 3.4, sound: 'shutter.wav', els: [           // same photo comes back in scene 12
     { key: 'flash', kind: 'w', x: 0, y: 0, w: 1920, h: 1080, html: `<div class="flash"></div>` },
     hun({ y: 705, h: 284, shape: 'r40', photo: 'memo_photo.png', icon: 'photo_camera', l1: '주변 사진을 저장했어요', l2: 'C11 기둥 · 남색 차' }) ] },
   { name: 'P4 · 나중에 말씀해주세요', bg: 'head_turn_right.mp4', t: 2.8, els: [
@@ -248,7 +248,8 @@ function go(i) {
   const scr = SCREENS[i];
   cur = i;
   setBg(scr.bg);
-  bgEl.classList.toggle('soft', !!scr.soft);   // world out of focus until the glasses are on
+  bgEl.classList.toggle('soft', !!scr.soft);
+  if (scr.sound) playSfx(scr.sound);   // world out of focus until the glasses are on
   syncClip(bgEl.querySelector('video:last-child'));
 
   const stale = new Map(live); live.clear();
@@ -308,6 +309,12 @@ function schedule() {
 
 // button sound (assets/tap.wav). Browsers only allow sound after the viewer has clicked/pressed a key once.
 const tapSnd = new Audio(A + 'tap.wav'); tapSnd.preload = 'auto';
+const sfx = {};   // per-scene one-shot sounds (e.g. P3 shutter), timed with the flash
+function playSfx(name, delay = .3) {
+  if (document.documentElement.classList.contains('still')) return;
+  const a = (sfx[name] ||= Object.assign(new Audio(A + name), { preload: 'auto' })).cloneNode();
+  setTimeout(() => a.play().catch(() => {}), delay * 1000);
+}
 function tap() { const a = tapSnd.cloneNode(); a.volume = .7; a.play().catch(() => {}); }
 
 // autoplay: on button screens, show the first button being pressed, then follow it
